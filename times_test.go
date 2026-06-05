@@ -27,7 +27,7 @@ func TestPast(t *testing.T) {
 		{"2 weeks ago", Time(now.Add(-15 * Day)), "2 weeks ago"},
 		{"1 month ago", Time(now.Add(-39 * Day)), "1 month ago"},
 		{"3 months ago", Time(now.Add(-99 * Day)), "3 months ago"},
-		{"1 year ago (1)", Time(now.Add(-365 * Day)), "1 year ago"},
+		{"12 months ago", Time(now.Add(-365 * Day)), "12 months ago"},
 		{"1 year ago (1)", Time(now.Add(-400 * Day)), "1 year ago"},
 		{"2 years ago (1)", Time(now.Add(-548 * Day)), "2 years ago"},
 		{"2 years ago (2)", Time(now.Add(-725 * Day)), "2 years ago"},
@@ -68,9 +68,29 @@ func TestFuture(t *testing.T) {
 		{"1 week from now (2)", Time(now.Add(+12 * Day)), "1 week from now"},
 		{"2 weeks from now", Time(now.Add(+15 * Day)), "2 weeks from now"},
 		{"1 month from now", Time(now.Add(+30 * Day)), "1 month from now"},
-		{"1 year from now", Time(now.Add(+365 * Day)), "1 year from now"},
+		{"12 months from now", Time(now.Add(+365 * Day)), "12 months from now"},
 		{"2 years from now", Time(now.Add(+2 * Year)), "2 years from now"},
 		{"a while from now", Time(now.Add(+LongTime)), "a long while from now"},
+	}.validate(t)
+}
+
+func TestYearDuration(t *testing.T) {
+	want := 365*Day + Day/4
+	if Year != want {
+		t.Fatalf("Year = %v, want %v", Year, want)
+	}
+}
+
+func TestRelTimeYearBoundaries(t *testing.T) {
+	base := time.Unix(0, 0)
+	year := 365*Day + Day/4
+	yearAndHalf := year + year/2
+	testList{
+		{"1y-1", RelTime(base, base.Add(year-time.Nanosecond), "ago", ""), "12 months ago"},
+		{"1y", RelTime(base, base.Add(year), "ago", ""), "1 year ago"},
+		{"1.5y-1", RelTime(base, base.Add(yearAndHalf-time.Nanosecond), "ago", ""), "1 year ago"},
+		{"1.5y", RelTime(base, base.Add(yearAndHalf), "ago", ""), "2 years ago"},
+		{"3 non-leap years", RelTime(base, base.Add(3*365*Day), "ago", ""), "3 years ago"},
 	}.validate(t)
 }
 
@@ -119,6 +139,6 @@ func TestCustomRelTime(t *testing.T) {
 		{"6 months from now", customRelTime(now.Add(+6*Month - time.Second)), "25 weeks from now"},
 		{"1 year from now", customRelTime(now.Add(+365 * Day)), "12 months from now"},
 		{"2 years from now", customRelTime(now.Add(+2 * Year)), "24 months from now"},
-		{"a while from now", customRelTime(now.Add(+LongTime)), "444 months from now"},
+		{"a while from now", customRelTime(now.Add(+LongTime)), "450 months from now"},
 	}.validate(t)
 }

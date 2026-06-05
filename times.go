@@ -12,7 +12,7 @@ const (
 	Day      = 24 * time.Hour
 	Week     = 7 * Day
 	Month    = 30 * Day
-	Year     = 12 * Month
+	Year     = 365*Day + Day/4
 	LongTime = 37 * Year
 )
 
@@ -58,9 +58,9 @@ var defaultMagnitudes = []RelTimeMagnitude{
 	{Month, "%d weeks %s", Week},
 	{2 * Month, "1 month %s", 1},
 	{Year, "%d months %s", Month},
-	{18 * Month, "1 year %s", 1},
+	{Year + Year/2, "1 year %s", 1},
 	{2 * Year, "2 years %s", 1},
-	{LongTime, "%d years %s", Year},
+	{LongTime, "%d years %s", 365 * Day},
 	{math.MaxInt64, "a long while %s", 1},
 }
 
